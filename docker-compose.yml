@@ -1,0 +1,76 @@
+networks:
+  lab:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+services:
+
+  # ── DNS ─────────────────────────────────────────────────────────────────────
+  dns:
+    image: strm/dnsmasq
+    container_name: lab_dns
+    volumes:
+      - ./dns/dnsmasq.conf:/etc/dnsmasq.conf:ro
+    cap_add:
+      - NET_ADMIN
+    networks:
+      lab:
+        ipv4_address: 172.30.0.2
+    restart: unless-stopped
+
+  # ── Nginx reverse-proxy (TLS termination) ───────────────────────────────────
+  proxy:
+    image: nginx:alpine
+    container_name: lab_proxy
+    depends_on:
+      - dns
+      - app_aaa
+      - app_bbb
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    ports:
+      - "80:80"
+      - "443:443"
+    dns:
+      - 172.30.0.2
+    networks:
+      lab:
+        ipv4_address: 172.30.0.10
+    restart: unless-stopped
+
+  # ── App server for *.aaa.lab ─────────────────────────────────────────────────
+  app_aaa:
+    build: ./app
+    image: partitioned_cookie-app_aaa
+    container_name: lab_app_aaa
+    environment:
+      - SITE=aaa
+    volumes:
+      - ./app/server.js:/app/server.js:ro
+      - ./app/public:/app/public:ro
+    dns:
+      - 172.30.0.2
+    networks:
+      lab:
+        ipv4_address: 172.30.0.20
+    restart: unless-stopped
+
+  # ── App server for *.bbb.lab ─────────────────────────────────────────────────
+  app_bbb:
+    build: ./app
+    image: partitioned_cookie-app_bbb
+    container_name: lab_app_bbb
+    environment:
+      - SITE=bbb
+    volumes:
+      - ./app/server.js:/app/server.js:ro
+      - ./app/public:/app/public:ro
+    dns:
+      - 172.30.0.2
+    networks:
+      lab:
+        ipv4_address: 172.30.0.21
+    restart: unless-stopped

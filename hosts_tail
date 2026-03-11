@@ -1,0 +1,10 @@
+# partitioned-cookie-lab
+127.0.0.1   xxx.aaa.lab  # partitioned-cookie-lab
+127.0.0.1   zzz.aaa.lab  # partitioned-cookie-lab
+127.0.0.1   embed.aaa.lab  # partitioned-cookie-lab
+127.0.0.1   dashboard.aaa.lab  # partitioned-cookie-lab
+127.0.0.1   aaa.lab  # partitioned-cookie-lab
+127.0.0.1   xxx.bbb.lab  # partitioned-cookie-lab
+127.0.0.1   attacker.bbb.lab  # partitioned-cookie-lab
+127.0.0.1   embed.bbb.lab  # partitioned-cookie-lab
+127.0.0.1   bbb.lab  # partitioned-cookie-lab

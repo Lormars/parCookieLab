@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>CHIPS Cookie Lab Builder</title>
+    <style>
+        :root {
+            --bg: #0b0c18;
+            --bg2: #111226;
+            --bg3: #181930;
+            --border: #2a2d4a;
+            --green: #34d399;
+            --red: #f87171;
+            --yellow: #fbbf24;
+            --accent: #6366f1;
+            --accent2: #22d3ee;
+            --text: #e2e8f0;
+            --muted: #64748b;
+            --font: 'Inter', system-ui, sans-serif;
+            --mono: 'JetBrains Mono', 'Fira Code', monospace
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh
+        }
+
+        a {
+            color: var(--accent2)
+        }
+
+        /* layout */
+        header {
+            background: linear-gradient(135deg, #0d0e2a, #1a1b3c, #0d1529);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: sticky;
+            top: 0;
+            z-index: 50
+        }
+
+        header h1 {
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--accent2), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        header p {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px
+        }
+
+        .ctx-chip {
+            margin-left: auto;
+            font-size: 11px;
+            font-family: var(--mono);
+            background: #1e2040;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 3px 12px;
+            color: var(--accent2)
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 0;
+            height: calc(100vh - 57px)
+        }
+
+        @media(max-width:900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                height: auto
+            }
+        }
+
+        /* config panel */
+        .config-panel {
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            padding: 20px
+        }
+
+        .section {
+            margin-bottom: 20px
+        }
+
+        .section-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent2);
+            font-family: var(--mono);
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .field {
+            margin-bottom: 12px
+        }
+
+        .field label {
+            font-size: 12px;
+            color: var(--muted);
+            display: block;
+            margin-bottom: 5px;
+            font-family: var(--mono)
+        }
+
+        .field select,
+        .field input[type=text] {
+            width: 100%;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: 12px;
+            padding: 7px 10px;
+            outline: none
+        }
+
+        .field select:focus,
+        .field input:focus {
+            border-color: var(--accent)
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px
+        }
+
+        .toggle-row label {
+            font-size: 12px;
+            color: var(--muted);
+            font-family: var(--mono);
+            flex: 1
+        }
+
+        .toggle {
+            position: relative;
+            width: 36px;
+            height: 20px;
+            flex-shrink: 0
+        }
+
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            position: absolute
+        }
+
+        .toggle-slider {
+            position: absolute;
+            inset: 0;
+            background: #1e2050;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: .2s
+        }
+
+        .toggle-slider:before {
+            content: "";
+            position: absolute;
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background: var(--muted);
+            border-radius: 50%;
+            transition: .2s
+        }
+
+        .toggle input:checked+.toggle-slider {
+            background: var(--accent)
+        }
+
+        .toggle input:checked+.toggle-slider:before {
+            transform: translateX(16px);
+            background: #fff
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--muted);
+            font-family: var(--mono);
+            cursor: pointer;
+            padding: 6px 10px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            transition: background .15s
+        }
+
+        .radio-group label:hover {
+            background: var(--bg3)
+        }
+
+        .radio-group label.active {
+            border-color: var(--accent);
+            background: #1a1840;
+            color: var(--text)
+        }
+
+        .radio-group input[type=radio] {
+            accent-color: var(--accent);
+            flex-shrink: 0
+        }
+
+        .run-btn {
+            width: 100%;
+            padding: 11px;
+            border-radius: 8px;
+            border: none;
+            font-family: var(--font);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--accent), #818cf8);
+            color: #fff;
+            box-shadow: 0 4px 20px #6366f144;
+            transition: transform .12s;
+            margin-top: 4px
+        }
+
+        .run-btn:hover {
+            transform: translateY(-1px)
+        }
+
+        .run-btn:active {
+            transform: none
+        }
+
+        .run-btn:disabled {
+            opacity: .4;
+            transform: none
+        }
+
+        /* xsite button */
+        .xsite-btn {
+            width: 100%;
+            margin-top: 10px;
+            padding: 9px;
+            border-radius: 8px;
+            border: 1px solid #92400e;
+            background: #1c1008;
+            color: var(--yellow);
+            font-family: var(--font);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .15s
+        }
+
+        .xsite-btn:hover {
+            background: #2a1810
+        }
+
+        /* right panel */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto
+        }
+
+        /* diagram */
+        .diagram-area {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg)
+        }
+
+        .diagram-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            font-family: var(--mono);
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: 12px
+        }
+
+        .diagram {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0;
+            font-family: var(--mono);
+            font-size: 11px
+        }
+
+        .dn {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 5px 12px;
+            line-height: 1.5
+        }
+
+        .dn.top {
+            border-color: #92400e;
+            color: var(--yellow)
+        }
+
+        .dn.frame {
+            border-color: #4338ca;
+            color: #a78bfa
+        }
+
+        .dn.target {
+            border-color: #065f46;
+            color: var(--green)
+        }
+
+        .da {
+            padding: 0 8px;
+            color: var(--muted);
+            font-size: 16px
+        }
+
+        .sb-tag {
+            font-size: 10px;
+            background: #1a1040;
+            border: 1px solid #3d2d80;
+            border-radius: 4px;
+            padding: 2px 7px;
+            color: #a78bfa;
+            margin-left: 6px;
+            font-family: var(--mono)
+        }
+
+        /* result */
+        .result-area {
+            padding: 20px 24px;
+            flex: 1
+        }
+
+        .result-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: border-color .3s
+        }
+
+        .result-card.yes {
+            border-color: var(--green)
+        }
+
+        .result-card.no {
+            border-color: var(--red)
+        }
+
+        .result-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .verdict {
+            font-size: 22px;
+            font-weight: 800;
+            font-family: var(--mono)
+        }
+
+        .verdict.yes {
+            color: var(--green)
+        }
+
+        .verdict.no {
+            color: var(--red)
+        }
+
+        .verdict.idle {
+            color: var(--muted)
+        }
+
+        .vsub {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 3px
+        }
+
+        .result-body {
+            padding: 16px 20px
+        }
+
+        .dr {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            flex-wrap: wrap;
+            align-items: flex-start
+        }
+
+        .dk {
+            color: var(--muted);
+            font-family: var(--mono);
+            min-width: 160px;
+            flex-shrink: 0;
+            line-height: 1.8
+        }
+
+        .dv {
+            font-family: var(--mono);
+            color: var(--text);
+            word-break: break-all;
+            line-height: 1.8
+        }
+
+        .dv.g {
+            color: var(--green)
+        }
+
+        .dv.r {
+            color: var(--red)
+        }
+
+        .dv.y {
+            color: var(--yellow)
+        }
+
+        .sep {
+            height: 1px;
+            background: var(--border);
+            margin: 10px 0
+        }
+
+        /* frame preview */
+        .frame-area {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border)
+        }
+
+        .frame-area h3 {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 8px;
+            font-family: var(--mono)
+        }
+
+        .frame-wrap {
+            border: 1px dashed var(--border);
+            border-radius: 8px;
+            overflow: hidden
+        }
+
+        .frame-lbl {
+            background: #0d0e20;
+            font-size: 10px;
+            color: var(--muted);
+            font-family: var(--mono);
+            padding: 3px 12px;
+            border-bottom: 1px dashed var(--border)
+        }
+
+        iframe#live-frame {
+            width: 100%;
+            height: 120px;
+            border: none;
+            display: block;
+            background: #060610
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 13px;
+            height: 13px;
+            border: 2px solid var(--accent);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin .7s linear infinite
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+    </style>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <header>
+        <div>
+            <h1>🧪 CHIPS Cookie Lab Builder</h1>
+            <p>Configure any cookie + context combination and probe instantly</p>
+        </div>
+        <div class="ctx-chip" id="ctx-chip">(loading host)</div>
+    </header>
+
+    <div class="layout">
+
+        <!-- ── LEFT: CONFIG ── -->
+        <div class="config-panel">
+
+            <!-- 1. Cookie -->
+            <div class="section">
+                <div class="section-title">1 · Cookie Settings</div>
+
+                <div class="field">
+                    <label>Cookie target host</label>
+                    <input type="text" id="cfg-target" value="xxx.aaa.lab" onchange="update()">
+                </div>
+
+                <div class="field">
+                    <label>Cookie set top-level page (where /set-cookie runs)</label>
+                    <select id="cfg-set-top-host" onchange="update()">
+                        <option value="current">(current host)</option>
+                        <option value="dashboard">dashboard.aaa.lab</option>
+                        <option value="xxx">xxx.aaa.lab</option>
+                        <option value="zzz">zzz.aaa.lab</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Cookie name</label>
+                    <input type="text" id="cfg-cookie-name" value="partitioned_cookie" onchange="update()">
+                </div>
+
+                <div class="field">
+                    <label>Cookie value</label>
+                    <input type="text" id="cfg-cookie-value" value="lab_value" onchange="update()">
+                </div>
+
+                <div class="toggle-row">
+                    <label>Partitioned</label>
+                    <label class="toggle"><input type="checkbox" id="cfg-partitioned" checked onchange="update()">
+                        <span class="toggle-slider"></span></label>
+                </div>
+
+                <div class="field">
+                    <label>SameSite</label>
+                    <select id="cfg-samesite" onchange="update()">
+                        <option value="None">None</option>
+                        <option value="Lax">Lax</option>
+                        <option value="Strict">Strict</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Domain attribute</label>
+                    <input type="text" id="cfg-domain" value="" placeholder="(empty = host-only)" onchange="update()">
+                </div>
+
+                <div class="field">
+                    <label>How cookie is set</label>
+                    <div class="radio-group" id="set-delivery-group">
+                        <label><input type="radio" name="set-delivery" value="direct" checked onchange="update()">
+                            Direct fetch from top page</label>
+                        <label><input type="radio" name="set-delivery" value="url-iframe" onchange="update()">
+                            URL iframe to /set-cookie</label>
+                        <label><input type="radio" name="set-delivery" value="srcdoc" onchange="update()">
+                            srcdoc iframe (null origin)</label>
+                    </div>
+                </div>
+
+                <div id="set-sandbox-section" style="display:none">
+                    <div class="field">
+                        <label>Setter iframe sandbox</label>
+                        <select id="cfg-set-sandbox" onchange="update()">
+                            <option value="none">No sandbox</option>
+                            <option value="allow-scripts" selected>allow-scripts</option>
+                            <option value="allow-scripts allow-same-origin">allow-scripts allow-same-origin</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Delivery -->
+            <div class="section">
+                <div class="section-title">2 · Request Delivery</div>
+
+                <div class="field">
+                    <label>Probe top-level page (where probe request runs)</label>
+                    <select id="cfg-probe-top-host" onchange="update()">
+                        <option value="current">(current host)</option>
+                        <option value="dashboard">dashboard.aaa.lab</option>
+                        <option value="xxx">xxx.aaa.lab</option>
+                        <option value="zzz">zzz.aaa.lab</option>
+                    </select>
+                </div>
+
+                <div class="field" id="probe-iframe-host-section" style="display:none">
+                    <label>Iframe page host (for URL iframe/srcdoc delivery)</label>
+                    <select id="cfg-probe-iframe-host" onchange="update()">
+                        <option value="xxx">xxx.aaa.lab</option>
+                        <option value="zzz">zzz.aaa.lab</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>How the probe request is sent</label>
+                    <div class="radio-group" id="delivery-group">
+                        <label><input type="radio" name="delivery" value="direct" checked onchange="update()">
+                            Direct request from source page</label>
+                        <label><input type="radio" name="delivery" value="url-iframe" onchange="update()">
+                            URL iframe <code
+                                style="font-size:10px;color:#64748b">src="xxx.aaa.lab/frame-probe"</code></label>
+                        <label><input type="radio" name="delivery" value="srcdoc" onchange="update()">
+                            srcdoc iframe (null origin)</label>
+                    </div>
+                </div>
+
+                <div id="sandbox-section" style="display:none">
+                    <div class="field">
+                        <label>Iframe sandbox (affects iframe origin)</label>
+                        <select id="cfg-sandbox" onchange="update()">
+                            <option value="none" selected>No sandbox (keeps URL origin)</option>
+                            <option value="allow-scripts">allow-scripts (origin becomes null)</option>
+                            <option value="allow-scripts allow-same-origin">allow-scripts allow-same-origin</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Request type</label>
+                    <select id="cfg-method" onchange="update()">
+                        <option value="fetch">fetch() with credentials</option>
+                        <option value="img">&lt;img&gt; tag (no fetch/CORS)</option>
+                    </select>
+                </div>
+
+                <div id="creds-section">
+                    <div class="field">
+                        <label>fetch credentials mode</label>
+                        <select id="cfg-creds" onchange="update()">
+                            <option value="include">include</option>
+                            <option value="omit">omit</option>
+                            <option value="same-origin">same-origin</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Actions -->
+            <div class="section">
+                <div class="section-title">3 · Run</div>
+                <button class="run-btn" id="run-btn" onclick="runTest()">▶ Run Test</button>
+                <button class="xsite-btn" onclick="setCookieOnly()">🍪 Set Cookie Only (no probe)</button>
+                <button class="xsite-btn" onclick="clearAllCookies()">🧹 Clear All Cookies (target host)</button>
+                <button class="xsite-btn" id="xsite-btn" onclick="openCrossSite()">
+                    🔴 Open Cross-Site Test (attacker.bbb.lab)
+                </button>
+                <div style="font-size:11px;color:var(--muted);margin-top:8px;font-family:var(--mono);line-height:1.6">
+                    Cross-site opens a new tab where the top-level site is <code style="color:#fbbf24">bbb.lab</code>.
+                    Cookie partition key changes → same probe, different result.
+                </div>
+            </div>
+
+        </div><!-- /config-panel -->
+
+        <!-- ── RIGHT: DIAGRAM + RESULT ── -->
+        <div class="right-panel">
+
+            <!-- diagram -->
+            <div class="diagram-area">
+                <div class="diagram-title">Test Setup</div>
+                <div class="diagram" id="diagram">
+                    <div class="dn top">(current top page)</div>
+                    <span class="da">→</span>
+                    <div class="dn target">xxx.aaa.lab/probe-capture</div>
+                </div>
+                <div style="margin-top:10px;font-size:11px;color:var(--muted);font-family:var(--mono);line-height:1.7"
+                    id="diag-note">
+                    Partition key is inferred from the selected top-level site host.
+                </div>
+            </div>
+
+            <!-- result -->
+            <div class="result-area">
+                <div class="result-card" id="result-card">
+                    <div class="result-header">
+                        <div>
+                            <div class="verdict idle" id="verdict">— not run yet —</div>
+                            <div class="vsub" id="vsub">Configure options and click Run Test</div>
+                        </div>
+                    </div>
+                    <div class="result-body" id="result-body">
+                        <div style="font-size:12px;color:var(--muted);font-family:var(--mono)">
+                            Results will appear here after running the test.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- iframe preview -->
+            <div class="frame-area" id="frame-area" style="display:none">
+                <h3>📐 Live iframe (inspect in DevTools)</h3>
+                <div class="frame-wrap">
+                    <div class="frame-lbl" id="frame-lbl">iframe</div>
+                    <iframe id="live-frame" title="Probe frame"></iframe>
+                </div>
+            </div>
+
+        </div><!-- /right-panel -->
+
+    </div><!-- /layout -->
+
+    <script>
+        // ── state ─────────────────────────────────────────────────────────────────────
+        const DEFAULT_TARGET = 'xxx.aaa.lab';
+        const SUBDOMAIN_SENDER = 'zzz.aaa.lab';
+        const DASHBOARD_HOST = 'dashboard.aaa.lab';
+        const TOP_HOSTS = {
+            dashboard: DASHBOARD_HOST,
+            xxx: 'xxx.aaa.lab',
+            zzz: SUBDOMAIN_SENDER,
+        };
+        const qp = new URLSearchParams(location.search);
+
+        function currentTopHost() {
+            return location.hostname;
+        }
+
+        function siteKeyFromHost(host) {
+            const parts = String(host || '').split('.');
+            return parts.length >= 2 ? `${parts[parts.length - 2]}.${parts[parts.length - 1]}` : '(unknown)';
+        }
+
+        function hostFromChoice(choice) {
+            if (choice === 'current') return currentTopHost();
+            return TOP_HOSTS[choice] || currentTopHost();
+        }
+
+        function setterTopHost(c) {
+            return hostFromChoice(c.setTopHost);
+        }
+
+        function probeTopHost(c) {
+            return hostFromChoice(c.probeTopHost);
+        }
+
+        function probeIframeHost(c) {
+            return c.probeIframeHost === 'zzz' ? SUBDOMAIN_SENDER : 'xxx.aaa.lab';
+        }
+
+        function serializeConfig(c) {
+            return new URLSearchParams({
+                target: c.target,
+                setTopHost: c.setTopHost,
+                probeTopHost: c.probeTopHost,
+                probeIframeHost: c.probeIframeHost,
+                cookieName: c.cookieName,
+                cookieValue: c.cookieValue,
+                partitioned: c.partitioned ? '1' : '0',
+                samesite: c.samesite,
+                domain: c.domain,
+                setDelivery: c.setDelivery,
+                setSandbox: c.setSandbox,
+                delivery: c.delivery,
+                sandbox: c.sandbox,
+                method: c.method,
+                creds: c.creds,
+            });
+        }
+
+        function rerouteToHostIfNeeded(host, c, autoAction) {
+            if (host === currentTopHost()) return false;
+            const p = serializeConfig(c);
+            p.set('autoAction', autoAction);
+            location.href = `https://${host}/lab.html?${p}`;
+            return true;
+        }
+
+        function clearUrlParamsIfNeeded() {
+            if (location.search && !location.hostname.includes('bbb.lab')) {
+                history.replaceState({}, '', location.pathname);
+            }
+        }
+
+        function cfg() {
+            return {
+                target: (document.getElementById('cfg-target').value || DEFAULT_TARGET).trim(),
+                setTopHost: document.getElementById('cfg-set-top-host').value,
+                probeTopHost: document.getElementById('cfg-probe-top-host').value,
+                probeIframeHost: document.getElementById('cfg-probe-iframe-host').value,
+                cookieName: (document.getElementById('cfg-cookie-name').value || 'partitioned_cookie').trim(),
+                cookieValue: document.getElementById('cfg-cookie-value').value,
+                partitioned: document.getElementById('cfg-partitioned').checked,
+                samesite: document.getElementById('cfg-samesite').value,
+                domain: document.getElementById('cfg-domain').value.trim(),
+                setDelivery: document.querySelector('input[name=set-delivery]:checked').value,
+                setSandbox: document.getElementById('cfg-set-sandbox').value,
+                delivery: document.querySelector('input[name=delivery]:checked').value,
+                sandbox: document.getElementById('cfg-sandbox').value,
+                method: document.getElementById('cfg-method').value,
+                creds: document.getElementById('cfg-creds').value,
+            };
+        }
+
+        function applyCfgFromQuery() {
+            if (qp.has('target')) document.getElementById('cfg-target').value = qp.get('target');
+            if (qp.has('topHost')) {
+                const v = qp.get('topHost');
+                if (['current', 'dashboard', 'xxx', 'zzz'].includes(v)) {
+                    document.getElementById('cfg-set-top-host').value = v;
+                    document.getElementById('cfg-probe-top-host').value = v;
+                }
+            }
+            if (qp.has('setTopHost')) {
+                const v = qp.get('setTopHost');
+                if (['current', 'dashboard', 'xxx', 'zzz'].includes(v)) {
+                    document.getElementById('cfg-set-top-host').value = v;
+                }
+            }
+            if (qp.has('probeTopHost')) {
+                const v = qp.get('probeTopHost');
+                if (['current', 'dashboard', 'xxx', 'zzz'].includes(v)) {
+                    document.getElementById('cfg-probe-top-host').value = v;
+                }
+            }
+            if (qp.has('probeIframeHost')) {
+                const v = qp.get('probeIframeHost');
+                if (['xxx', 'zzz'].includes(v)) document.getElementById('cfg-probe-iframe-host').value = v;
+            }
+            if (qp.has('cookieName')) document.getElementById('cfg-cookie-name').value = qp.get('cookieName');
+            if (qp.has('cookieValue')) document.getElementById('cfg-cookie-value').value = qp.get('cookieValue');
+            if (qp.has('partitioned')) {
+                document.getElementById('cfg-partitioned').checked = qp.get('partitioned') === '1';
+            }
+            if (qp.has('samesite')) {
+                const v = qp.get('samesite');
+                if (['None', 'Lax', 'Strict'].includes(v)) document.getElementById('cfg-samesite').value = v;
+            }
+            if (qp.has('domain')) {
+                document.getElementById('cfg-domain').value = qp.get('domain');
+            }
+            if (qp.has('setDelivery')) {
+                const v = qp.get('setDelivery');
+                const radio = document.querySelector(`input[name=set-delivery][value="${v}"]`);
+                if (radio) radio.checked = true;
+            }
+            if (qp.has('setSandbox')) {
+                const v = qp.get('setSandbox');
+                if (['none', 'allow-scripts', 'allow-scripts allow-same-origin'].includes(v)) {
+                    document.getElementById('cfg-set-sandbox').value = v;
+                }
+            }
+            if (qp.has('delivery')) {
+                const v = qp.get('delivery');
+                const radio = document.querySelector(`input[name=delivery][value="${v}"]`);
+                if (radio) radio.checked = true;
+            }
+            if (qp.has('sandbox')) {
+                const v = qp.get('sandbox');
+                if (['none', 'allow-scripts', 'allow-scripts allow-same-origin'].includes(v)) {
+                    document.getElementById('cfg-sandbox').value = v;
+                }
+            }
+            if (qp.has('method')) {
+                const v = qp.get('method');
+                if (['fetch', 'img'].includes(v)) document.getElementById('cfg-method').value = v;
+            }
+            if (qp.has('creds')) {
+                const v = qp.get('creds');
+                if (['include', 'omit', 'same-origin'].includes(v)) document.getElementById('cfg-creds').value = v;
+            }
+        }
+
+        // ── UI update ─────────────────────────────────────────────────────────────────
+        function update() {
+            let c = cfg();
+            const setTopHostEl = document.getElementById('cfg-set-top-host');
+            const probeTopHostEl = document.getElementById('cfg-probe-top-host');
+            setTopHostEl.options[0].textContent = `${currentTopHost()} (current host)`;
+            probeTopHostEl.options[0].textContent = `${currentTopHost()} (current host)`;
+            if (!c.target) document.getElementById('cfg-target').value = DEFAULT_TARGET;
+            if (!c.cookieName) document.getElementById('cfg-cookie-name').value = 'partitioned_cookie';
+            if (c.setDelivery === 'srcdoc' && c.setSandbox === 'none') {
+                document.getElementById('cfg-set-sandbox').value = 'allow-scripts';
+            }
+            if (c.delivery === 'direct') {
+                document.getElementById('cfg-sandbox').value = 'none';
+            } else if (c.delivery === 'srcdoc' && c.sandbox === 'none') {
+                document.getElementById('cfg-sandbox').value = 'allow-scripts';
+            }
+            c = cfg();
+
+            document.getElementById('set-sandbox-section').style.display =
+                (c.setDelivery !== 'direct') ? 'block' : 'none';
+
+            // show/hide sandbox
+            document.getElementById('sandbox-section').style.display =
+                (c.delivery !== 'direct') ? 'block' : 'none';
+            document.getElementById('probe-iframe-host-section').style.display =
+                (c.delivery === 'url-iframe') ? 'block' : 'none';
+            // show/hide creds
+            document.getElementById('creds-section').style.display =
+                (c.method === 'fetch') ? 'block' : 'none';
+            // srcdoc should use fetch so request source carries Origin: null.
+            if (c.delivery === 'srcdoc') {
+                document.getElementById('cfg-method').value = 'fetch';
+                document.getElementById('cfg-creds').value = 'include';
+                document.getElementById('creds-section').style.display = 'block';
+            }
+
+            // highlight active radio labels
+            document.querySelectorAll('#delivery-group label').forEach(l => {
+                l.className = l.querySelector('input').checked ? 'active' : '';
+            });
+            document.querySelectorAll('#set-delivery-group label').forEach(l => {
+                l.className = l.querySelector('input').checked ? 'active' : '';
+            });
+
+            // diagram
+            updateDiagram(c);
+        }
+
+        function updateDiagram(c) {
+            const setFrom = c.setDelivery === 'direct'
+                ? 'top page'
+                : c.setDelivery === 'url-iframe'
+                    ? `URL iframe sandbox="${c.setSandbox}"`
+                    : `srcdoc iframe sandbox="${c.setSandbox}"`;
+            const setHost = setterTopHost(c);
+            const probeHost = probeTopHost(c);
+            const setPartition = siteKeyFromHost(setHost);
+            const probePartition = siteKeyFromHost(probeHost);
+            const sourceHost = c.delivery === 'url-iframe' ? probeIframeHost(c) : probeHost;
+            let html = '', note = '';
+
+            if (c.delivery === 'direct') {
+                html = `<div class="dn top">${sourceHost}</div>
+            <span class="da">→</span>
+            <div class="dn target">${c.target}/${c.method === 'img' ? 'probe-capture' : 'echo-cookies'}</div>`;
+                note = `Setter top-level: <strong>${setHost}</strong> (partition ${setPartition}) &nbsp;|&nbsp; Probe top-level: <strong>${probeHost}</strong> (partition ${probePartition}) &nbsp;|&nbsp; Direct source page host: <strong>${sourceHost}</strong>`;
+            } else if (c.delivery === 'url-iframe') {
+                const sb = c.sandbox !== 'none' ? `<span class="sb-tag">${c.sandbox}</span>` : '';
+                html = `<div class="dn top">${sourceHost}</div>
+            <span class="da">→</span>
+            <div class="dn frame">&lt;iframe src="${c.target}/frame-probe"&gt;${sb}</div>
+            <span class="da">→</span>
+            <div class="dn target">${c.target}/${c.method === 'img' ? 'probe-capture' : 'echo-cookies'}</div>`;
+                const originNote = c.sandbox === 'none' ? c.target
+                    : c.sandbox.includes('same-origin') ? `${c.target} (sandbox+allow-same-origin)`
+                        : `null (opaque — sandbox without allow-same-origin)`;
+                note = `Setter: <strong>${setFrom}</strong> (top-level ${setHost}, partition ${setPartition}) &nbsp;|&nbsp; Probe top-level: <strong>${probeHost}</strong> (partition ${probePartition}) &nbsp;|&nbsp; Iframe page host: <strong>${sourceHost}</strong> &nbsp;|&nbsp; Frame JS origin: <span style="color:#a78bfa">${originNote}</span>`;
+            } else {
+                const sbVal = c.sandbox !== 'none' ? c.sandbox : 'allow-scripts';
+                html = `<div class="dn top">${sourceHost}</div>
+            <span class="da">→</span>
+            <div class="dn frame">&lt;iframe srcdoc sandbox="${sbVal}"&gt;<span class="sb-tag">origin=null</span></div>
+            <span class="da">→</span>
+            <div class="dn target">${c.target}/probe-capture</div>`;
+                const originNote = sbVal.includes('same-origin') ? `${sourceHost} (inherits parent)` : 'null (opaque — srcdoc without allow-same-origin)';
+                note = `Setter: <strong>${setFrom}</strong> (top-level ${setHost}, partition ${setPartition}) &nbsp;|&nbsp; Probe top-level: <strong>${probeHost}</strong> (partition ${probePartition}) &nbsp;|&nbsp; Frame JS origin: <span style="color:#a78bfa">${originNote}</span>`;
+            }
+
+            document.getElementById('diagram').innerHTML = html;
+            document.getElementById('diag-note').innerHTML = note;
+        }
+
+        // ── probing helpers ───────────────────────────────────────────────────────────
+        function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+        function escapeRegex(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+        async function fetchProbeResult(target) {
+            const r = await fetch(`https://${target}/probe-result`);
+            return r.json();
+        }
+
+        async function imgProbe(target) {
+            const nonce = Date.now().toString();
+            await new Promise(res => {
+                const img = new Image();
+                img.onload = img.onerror = res;
+                img.src = `https://${target}/probe-capture?nonce=${nonce}&_=${nonce}`;
+            });
+            await delay(200);
+            return fetchProbeResult(target);
+        }
+
+        async function waitForSrcdocMsg(nonce, timeout = 8000) {
+            return new Promise(resolve => {
+                let done = false;
+                const h = e => {
+                    if (done || !e.data || e.data.type !== 'probe_srcdoc_done' || e.data.nonce !== nonce) return;
+                    done = true;
+                    window.removeEventListener('message', h);
+                    clearTimeout(t);
+                    resolve(e.data);
+                };
+                const t = setTimeout(() => {
+                    if (done) return;
+                    done = true;
+                    window.removeEventListener('message', h);
+                    resolve({ timeout: true });
+                }, timeout);
+                window.addEventListener('message', h);
+            });
+        }
+
+        async function waitForSenderMsg(nonce, timeout = 15000) {
+            return new Promise(resolve => {
+                let done = false;
+                const h = e => {
+                    if (done || !e.data || e.data.type !== 'sender_probe_result' || e.data.nonce !== nonce) return;
+                    done = true;
+                    window.removeEventListener('message', h);
+                    clearTimeout(t);
+                    resolve(e.data);
+                };
+                const t = setTimeout(() => {
+                    if (done) return;
+                    done = true;
+                    window.removeEventListener('message', h);
+                    resolve({ timeout: true });
+                }, timeout);
+                window.addEventListener('message', h);
+            });
+        }
+
+        async function waitForCookieSetMsg(nonce, timeout = 8000) {
+            return new Promise(resolve => {
+                let done = false;
+                const h = e => {
+                    if (done || !e.data || e.data.type !== 'set_cookie_done' || e.data.nonce !== nonce) return;
+                    done = true;
+                    window.removeEventListener('message', h);
+                    clearTimeout(t);
+                    resolve(e.data);
+                };
+                const t = setTimeout(() => {
+                    if (done) return;
+                    done = true;
+                    window.removeEventListener('message', h);
+                    resolve({ timeout: true });
+                }, timeout);
+                window.addEventListener('message', h);
+            });
+        }
+
+        async function waitForFrameLoad(frame, timeout = 8000) {
+            return new Promise((resolve, reject) => {
+                let done = false;
+                const cleanup = () => {
+                    frame.onload = null;
+                    frame.onerror = null;
+                };
+                const t = setTimeout(() => {
+                    if (done) return;
+                    done = true;
+                    cleanup();
+                    reject(new Error('iframe load timeout while setting cookie'));
+                }, timeout);
+                frame.onload = () => {
+                    if (done) return;
+                    done = true;
+                    clearTimeout(t);
+                    cleanup();
+                    resolve();
+                };
+                frame.onerror = () => {
+                    if (done) return;
+                    done = true;
+                    clearTimeout(t);
+                    cleanup();
+                    reject(new Error('iframe load failed while setting cookie'));
+                };
+            });
+        }
+
+        async function setCookieByConfig(c) {
+            const params = new URLSearchParams({
+                name: c.cookieName,
+                value: c.cookieValue,
+                partitioned: c.partitioned ? '1' : '0',
+                samesite: c.samesite,
+                ...(c.domain ? { domain: c.domain } : {})
+            });
+
+            if (c.setDelivery === 'direct') {
+                const r = await fetch(`https://${c.target}/set-cookie?${params}`, { credentials: 'include' });
+                const d = await r.json();
+                return { mode: 'direct', data: d };
+            }
+
+            showFrameForSetter(c);
+            const frame = document.getElementById('live-frame');
+            frame.removeAttribute('src');
+            frame.removeAttribute('srcdoc');
+            if (c.setSandbox === 'none') frame.removeAttribute('sandbox');
+            else frame.sandbox = c.setSandbox;
+
+            if (c.setDelivery === 'url-iframe') {
+                frame.src = `https://${c.target}/set-cookie?${params}&_=${Date.now()}`;
+                await waitForFrameLoad(frame);
+                return { mode: 'url-iframe' };
+            }
+
+            const nonce = Date.now().toString();
+            const p = waitForCookieSetMsg(nonce);
+            frame.srcdoc = buildSetSrcdoc(c.target, nonce, params.toString());
+            const msg = await p;
+            if (msg.timeout) throw new Error('srcdoc setter timeout');
+            if (msg.error) throw new Error('srcdoc setter failed: ' + msg.error);
+            return { mode: 'srcdoc', msg };
+        }
+
+        async function clearAllCookiesByConfig(c) {
+            const forced = [c.cookieName, 'partitioned_cookie'].filter(Boolean).join(',');
+            await fetch(`https://${c.target}/clear-all-cookies?names=${encodeURIComponent(forced)}`, {
+                credentials: 'include'
+            });
+        }
+
+        async function clearAllCookies() {
+            const c = cfg();
+            const host = probeTopHost(c);
+            if (rerouteToHostIfNeeded(host, c, 'clear')) return;
+            const btn = document.getElementById('run-btn');
+            const prev = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner" style="display:inline-block;vertical-align:middle"></div> Clearing…';
+            setResultState('running');
+            try {
+                await clearAllCookiesByConfig(c);
+                document.getElementById('verdict').className = 'verdict yes';
+                document.getElementById('verdict').textContent = '✔ Cleared';
+                document.getElementById('vsub').textContent = `Cleared cookies on ${c.target} for current partition context.`;
+                document.getElementById('result-body').innerHTML =
+                    '<div style="font-size:12px;color:var(--muted);font-family:var(--mono)">Run a test now from a clean state.</div>';
+            } catch (e) {
+                showResult({ error: 'clear-all-cookies failed: ' + e.message }, c);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = prev || '▶ Run Test';
+            }
+        }
+
+        async function setCookieOnly() {
+            const c = cfg();
+            const host = setterTopHost(c);
+            if (rerouteToHostIfNeeded(host, c, 'set-only')) return;
+            const btn = document.getElementById('run-btn');
+            const prev = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner" style="display:inline-block;vertical-align:middle"></div> Setting…';
+            setResultState('running');
+            try {
+                const setMeta = await setCookieByConfig(c);
+                const topHost = setterTopHost(c);
+                const partitionKey = siteKeyFromHost(topHost);
+                document.getElementById('result-card').className = 'result-card yes';
+                document.getElementById('verdict').className = 'verdict yes';
+                document.getElementById('verdict').textContent = '✔ Cookie set';
+                document.getElementById('vsub').textContent = `Set under top-level ${topHost} (partition ${partitionKey}).`;
+                const rows = [
+                    ['Top-level host used', topHost, 'y'],
+                    ['Partition key', partitionKey, 'y'],
+                    ['Set delivery mode', setMeta?.mode || c.setDelivery, ''],
+                    ['Target host', c.target, ''],
+                    ['Cookie name', c.cookieName, ''],
+                    ['Cookie value', c.cookieValue, ''],
+                ];
+                if (setMeta?.data) {
+                    rows.push(['Server saw host', setMeta.data.host || '(none)', '']);
+                    rows.push(['Server saw Origin', setMeta.data.origin || '(not sent)', '']);
+                    rows.push(['Server saw Referer', setMeta.data.referer || '(not sent)', '']);
+                    rows.push(['Set-Cookie header', setMeta.data.setCookieHeader || '(none)', '']);
+                }
+                document.getElementById('result-body').innerHTML = rows.map(r =>
+                    `<div class="dr"><div class="dk">${r[0]}</div><div class="dv ${r[2]}">${r[1]}</div></div>`
+                ).join('');
+            } catch (e) {
+                showResult({ error: 'set-cookie failed: ' + e.message }, c);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = prev || '▶ Run Test';
+            }
+        }
+
+        async function runProbeOnly(c) {
+            let result;
+            if (c.delivery === 'direct') {
+                result = c.method === 'img'
+                    ? await imgProbe(c.target)
+                    : await (fetch(`https://${c.target}/echo-cookies`, { credentials: c.creds }).then(r => r.json()));
+            } else if (c.delivery === 'srcdoc') {
+                showFrame(c);
+                const nonce = Date.now().toString();
+                const sbVal = c.sandbox !== 'none' ? c.sandbox : 'allow-scripts';
+                const frame = document.getElementById('live-frame');
+                frame.removeAttribute('src');
+                frame.sandbox = sbVal;
+                const p = waitForSrcdocMsg(nonce);
+                frame.srcdoc = buildSrcdoc(c.target, nonce, c.creds);
+                const msg = await p;
+                if (msg.timeout) { result = { timeout: true }; }
+                else {
+                    result = { ...(msg.result || {}), jsOrigin: msg.jsOrigin, cookieJs: msg.cookieJs, error: msg.error };
+                }
+            } else {
+                showFrame(c);
+                const nonce = Date.now().toString();
+                const frame = document.getElementById('live-frame');
+                frame.removeAttribute('srcdoc');
+                frame.removeAttribute('sandbox');
+                const p = waitForSenderMsg(nonce);
+                frame.src = `https://${probeIframeHost(c)}/sender-probe?` + new URLSearchParams({
+                    delivery: c.delivery,
+                    method: c.method,
+                    creds: c.creds,
+                    target: c.target,
+                    sandbox: c.sandbox,
+                    nonce
+                });
+                const msg = await p;
+                if (msg.timeout) result = { timeout: true };
+                else result = { ...(msg.result || {}), jsOrigin: msg.jsOrigin, cookieJs: msg.cookieJs, error: msg.error };
+            }
+            return result;
+        }
+
+        // ── run test ──────────────────────────────────────────────────────────────────
+        async function runTest() {
+            const c = cfg();
+            const setHost = setterTopHost(c);
+            const probeHost = probeTopHost(c);
+            if (setHost !== currentTopHost()) {
+                if (rerouteToHostIfNeeded(setHost, c, 'run-set-phase')) return;
+            }
+            const btn = document.getElementById('run-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner" style="display:inline-block;vertical-align:middle"></div> Running…';
+
+            setResultState('running');
+
+            // 1. Clear cookie state for this target in the current partition context
+            try {
+                await clearAllCookiesByConfig(c);
+            } catch (e) {
+                showResult({ error: 'pre-clear failed: ' + e.message }, c);
+                finish(btn);
+                return;
+            }
+            await delay(120);
+
+            // 2. Set cookie
+            try {
+                await setCookieByConfig(c);
+            } catch (e) {
+                showResult({ error: 'set-cookie failed: ' + e.message }, c);
+                finish(btn);
+                return;
+            }
+
+            if (probeHost !== currentTopHost()) {
+                finish(btn);
+                const p = serializeConfig(c);
+                p.set('autoAction', 'run-probe-phase');
+                location.href = `https://${probeHost}/lab.html?${p}`;
+                return;
+            }
+            await delay(200);
+
+            // 3. Probe
+            let result;
+            try {
+                result = await runProbeOnly(c);
+            } catch (e) {
+                result = { error: e.message };
+            }
+
+            showResult(result, c);
+            finish(btn);
+        }
+
+        function buildSrcdoc(target, nonce, creds = 'include') {
+            return `<!DOCTYPE html><html><body><script>
+var jsOrigin = location.origin;
+var cookieJs;try{cookieJs=document.cookie||"(empty)"}catch(e){cookieJs="BLOCKED:"+e.message}
+fetch("https://${target}/echo-cookies", {credentials:${JSON.stringify(creds)}})
+  .then(r=>r.json())
+  .then(d=>window.parent.postMessage({type:"probe_srcdoc_done",nonce:${JSON.stringify(nonce)},result:d,jsOrigin:jsOrigin,cookieJs:cookieJs},"*"))
+  .catch(e=>window.parent.postMessage({type:"probe_srcdoc_done",nonce:${JSON.stringify(nonce)},error:e.message,jsOrigin:jsOrigin,cookieJs:cookieJs},"*"));
+<\/script></body></html>`;
+        }
+
+        function buildSetSrcdoc(target, nonce, query) {
+            const setUrl = `https://${target}/set-cookie?${query}`;
+            return `<!DOCTYPE html><html><body><script>
+var u = ${JSON.stringify(setUrl)} + "&_=" + Date.now();
+fetch(u, { credentials: "include" })
+  .then(function(r){
+    window.parent.postMessage({type:"set_cookie_done",nonce:${JSON.stringify(nonce)},ok:r.ok,status:r.status}, "*");
+  })
+  .catch(function(e){
+    window.parent.postMessage({type:"set_cookie_done",nonce:${JSON.stringify(nonce)},error:e && e.message ? e.message : String(e)}, "*");
+  });
+<\/script></body></html>`;
+        }
+
+        function showFrameForSetter(c) {
+            document.getElementById('frame-area').style.display = 'block';
+            const lbl = c.setDelivery === 'srcdoc'
+                ? `set-cookie via srcdoc | target=${c.target} | sandbox="${c.setSandbox !== 'none' ? c.setSandbox : '(none)'}"`
+                : `set-cookie via URL iframe | target=${c.target} | sandbox="${c.setSandbox}"`;
+            document.getElementById('frame-lbl').textContent = lbl;
+        }
+
+        function showFrame(c) {
+            document.getElementById('frame-area').style.display = 'block';
+            const sourceHost = c.delivery === 'url-iframe' ? probeIframeHost(c) : probeTopHost(c);
+            const lbl = c.delivery === 'srcdoc'
+                ? `${sourceHost} -> srcdoc | sandbox="${c.sandbox !== 'none' ? c.sandbox : 'allow-scripts'}" | origin=null`
+                : c.delivery === 'direct'
+                    ? `direct ${c.method} from top page (${sourceHost}) -> ${c.target}`
+                    : `<iframe src="${sourceHost}/sender-probe?delivery=${c.delivery}&target=${c.target}" | sandbox=none`;
+            document.getElementById('frame-lbl').textContent = lbl;
+        }
+
+        function setResultState(s) {
+            const card = document.getElementById('result-card');
+            const verd = document.getElementById('verdict');
+            const vsub = document.getElementById('vsub');
+            card.className = 'result-card';
+            if (s === 'running') {
+                verd.className = 'verdict idle';
+                verd.innerHTML = '<div class="spinner" style="display:inline-block;vertical-align:middle"></div> Probing…';
+                vsub.textContent = 'Sending request…';
+            }
+        }
+
+        function showResult(result, c) {
+            const card = document.getElementById('result-card');
+            const verd = document.getElementById('verdict');
+            const vsub = document.getElementById('vsub');
+            const body = document.getElementById('result-body');
+
+            if (result.timeout) {
+                verd.className = 'verdict idle';
+                verd.style.color = 'var(--yellow)';
+                verd.textContent = '⚠ Timeout';
+                vsub.textContent = 'No response from probe frame within timeout window.';
+                body.innerHTML = `<div style="font-size:12px;color:var(--muted);font-family:var(--mono)">Check the visible iframe below.</div>`;
+                return;
+            }
+            if (result.error) {
+                verd.className = 'verdict no';
+                verd.textContent = '✘ Error';
+                vsub.textContent = result.error;
+                body.innerHTML = '';
+                return;
+            }
+
+            const cookieName = c?.cookieName || 'partitioned_cookie';
+            const cookieVal = result.cookies && result.cookies[cookieName];
+            const hdr = result.cookieHdr || '';
+            const hdrHasTarget = new RegExp(`(?:^|;\\s*)${escapeRegex(cookieName)}=`).test(hdr);
+            const hasCookie = (cookieVal !== undefined) || hdrHasTarget;
+
+            card.className = 'result-card ' + (hasCookie ? 'yes' : 'no');
+            verd.className = 'verdict ' + (hasCookie ? 'yes' : 'no');
+            verd.style.color = '';
+            verd.textContent = hasCookie ? '✔ Cookie WAS sent' : '✘ Cookie NOT sent';
+            vsub.textContent = hasCookie
+                ? `"${cookieName}=${cookieVal !== undefined ? cookieVal : '(present)'}" arrived in the HTTP Cookie header.`
+                : 'No Cookie header was present in the probe request.';
+
+            const cfg_set = `${cookieName}=${c?.cookieValue || ''}; SameSite=${c?.samesite || '?'}; Secure${c?.partitioned ? '; Partitioned' : ''}${c?.domain ? '; Domain=' + c.domain : ''}`;
+            const topHost = probeTopHost(c || cfg());
+            const partitionKey = siteKeyFromHost(topHost);
+            const rows = [
+                ['HTTP Cookie header', result.cookieHdr || '(empty)', hasCookie ? 'g' : 'r'],
+                ['cookies{} parsed', JSON.stringify(result.cookies || {}), hasCookie ? 'g' : 'r'],
+                null, // sep
+                result.jsOrigin !== undefined ? ['JS location.origin (frame)', result.jsOrigin, 'y'] : null,
+                result.cookieJs !== undefined ? ['document.cookie (frame JS)', result.cookieJs || '(empty)',
+                    result.cookieJs?.startsWith('BLOCKED') ? 'r' : 'g'] : null,
+                null,
+                ['HTTP Origin header', result.origin || '(not sent)', ''],
+                ['HTTP Referer', result.referer || '(not sent)', ''],
+                ['Partition key (inferred)', `${partitionKey} (top-level = ${topHost})`, 'y'],
+                ['Cookie set as', cfg_set, ''],
+                ['Probe host', result.host || c?.target || DEFAULT_TARGET, ''],
+                ['Timestamp', result.ts || '', ''],
+            ].filter(Boolean);
+
+            body.innerHTML = rows.map(r => {
+                if (r === null) return '<div class="sep"></div>';
+                return `<div class="dr"><div class="dk">${r[0]}</div><div class="dv ${r[2]}">${r[1]}</div></div>`;
+            }).join('');
+        }
+
+        function finish(btn) {
+            btn.disabled = false;
+            btn.innerHTML = '▶ Run Test';
+        }
+
+        // ── cross-site tab ────────────────────────────────────────────────────────────
+        async function openCrossSite() {
+            const c = cfg();
+            const child = window.open('about:blank', '_blank');
+            if (!child) return;
+
+            // Ensure cookie exists in aaa.lab partition before cross-site probe runs.
+            const setParams = new URLSearchParams({
+                name: c.cookieName,
+                value: c.cookieValue,
+                partitioned: c.partitioned ? '1' : '0',
+                samesite: c.samesite,
+                ...(c.domain ? { domain: c.domain } : {})
+            });
+            try {
+                await fetch(`https://${c.target}/set-cookie?${setParams}`, { credentials: 'include' });
+            } catch (e) {
+                // Continue anyway: cross-site tab can still run, but result may be less meaningful.
+            }
+
+            const p = new URLSearchParams({
+                xsite: '1',
+                autorun: '1',
+                cookieTopHostHint: currentTopHost(),
+                cookiePartitionHint: siteKeyFromHost(currentTopHost()),
+                target: c.target,
+                setTopHost: c.setTopHost,
+                probeTopHost: c.probeTopHost,
+                probeIframeHost: c.probeIframeHost,
+                cookieName: c.cookieName,
+                cookieValue: c.cookieValue,
+                partitioned: c.partitioned ? '1' : '0',
+                samesite: c.samesite,
+                domain: c.domain,
+                setDelivery: c.setDelivery,
+                setSandbox: c.setSandbox,
+                delivery: c.delivery,
+                sandbox: c.sandbox,
+                method: c.method,
+                creds: c.creds,
+            });
+            child.location = `https://attacker.bbb.lab/lab.html?${p}`;
+        }
+
+        // ── cross-site mode (when opened on bbb.lab) ──────────────────────────────────
+        const isCrossSite = location.hostname.includes('bbb.lab') && qp.get('xsite') === '1';
+        if (isCrossSite) {
+            const cookieTopHostHint = qp.get('cookieTopHostHint') || '(unknown)';
+            const cookiePartitionHint = qp.get('cookiePartitionHint') || '(unknown)';
+            const herePartition = siteKeyFromHost(location.hostname);
+            // Re-skin header
+            document.getElementById('ctx-chip').textContent = location.hostname + ' (cross-site!)';
+            document.getElementById('ctx-chip').style.borderColor = '#f87171';
+            document.getElementById('ctx-chip').style.color = '#f87171';
+            document.querySelector('header p').textContent =
+                '🔴 Cross-Site Mode — top-level partition key is bbb.lab (not aaa.lab)';
+
+            // Disable the config + run btn, show auto-run banner
+            document.getElementById('run-btn').textContent = '▶ Auto-probing xxx.aaa.lab…';
+            document.getElementById('run-btn').disabled = true;
+            document.getElementById('xsite-btn').style.display = 'none';
+
+            // Auto-run img probe to xxx.aaa.lab  
+            (async () => {
+                const c = cfg();
+                setResultState('running');
+                await delay(600);
+                const result = await imgProbe(c.target);
+                // Override partition note in result
+                const hdrHasTarget = new RegExp(`(?:^|;\\s*)${escapeRegex(c.cookieName)}=`).test(result.cookieHdr || '');
+                const cookieVal = result.cookies && result.cookies[c.cookieName];
+                const hasCookie = (cookieVal !== undefined) || hdrHasTarget;
+                document.getElementById('result-card').className = 'result-card ' + (hasCookie ? 'yes' : 'no');
+                const verd = document.getElementById('verdict');
+                verd.className = 'verdict ' + (hasCookie ? 'yes' : 'no');
+                verd.style.color = '';
+                verd.textContent = hasCookie ? '✔ Cookie WAS sent' : '✘ Cookie NOT sent';
+                document.getElementById('vsub').textContent = hasCookie
+                    ? 'Unexpected: cookie found even though partition key is bbb.lab!'
+                    : 'Expected: partition key bbb.lab ≠ aaa.lab (where cookie was set). Cookie blocked by CHIPS.';
+
+                const body = document.getElementById('result-body');
+                body.innerHTML = `
+      <div class="dr"><div class="dk">HTTP Cookie header</div>
+        <div class="dv ${hasCookie ? 'g' : 'r'}">${result.cookieHdr || '(empty — no cookie sent)'}</div></div>
+      <div class="sep"></div>
+      <div class="dr"><div class="dk">Top-level site here</div>
+        <div class="dv y">${location.hostname}</div></div>
+      <div class="dr"><div class="dk">Partition key used</div>
+        <div class="dv r">${herePartition} (different from cookie's ${cookiePartitionHint})</div></div>
+      <div class="dr"><div class="dk">Cookie stored under</div>
+        <div class="dv y">${cookiePartitionHint} (set when top-level was ${cookieTopHostHint})</div></div>
+      <div class="dr"><div class="dk">Probe host</div>
+        <div class="dv">${result.host || c.target}</div></div>
+      <div class="sep"></div>
+      <div style="font-size:11px;color:var(--muted);font-family:var(--mono);line-height:1.7">
+        This is the CHIPS guarantee: the same embedded resource (${c.target}) cannot
+        read cookies set under a different top-level partition.
+      </div>`;
+
+                // update diagram for cross-site
+                document.getElementById('diagram').innerHTML = `
+      <div class="dn top" style="border-color:#f87171;color:#f87171">${location.hostname}</div>
+      <span class="da">→</span>
+      <div class="dn target">${c.target}/probe-capture</div>`;
+                document.getElementById('diag-note').innerHTML =
+                    `Partition key: <strong style="color:#f87171">${herePartition}</strong> ≠ cookie partition <strong style="color:var(--yellow)">${cookiePartitionHint}</strong>`;
+
+                document.getElementById('run-btn').textContent = '▶ Re-run Probe';
+                document.getElementById('run-btn').disabled = false;
+                document.getElementById('run-btn').onclick = async () => {
+                    document.getElementById('run-btn').disabled = true;
+                    setResultState('running');
+                    await delay(300);
+                    const r2 = await imgProbe(c.target);
+                    location.reload(); // simplest re-run
+                };
+            })();
+        }
+
+        // init
+        applyCfgFromQuery();
+        update();
+        clearUrlParamsIfNeeded();
+        document.getElementById('ctx-chip').textContent = location.hostname;
+        const autoAction = qp.get('autoAction');
+        if (autoAction === 'run') {
+            setTimeout(runTest, 0);
+        } else if (autoAction === 'run-set-phase') {
+            setTimeout(async () => {
+                const c = cfg();
+                const btn = document.getElementById('run-btn');
+                btn.disabled = true;
+                btn.innerHTML = '<div class="spinner" style="display:inline-block;vertical-align:middle"></div> Setting phase…';
+                setResultState('running');
+                try {
+                    await clearAllCookiesByConfig(c);
+                    await delay(120);
+                    await setCookieByConfig(c);
+                    const targetProbeHost = probeTopHost(c);
+                    const p = serializeConfig(c);
+                    p.set('autoAction', 'run-probe-phase');
+                    location.href = `https://${targetProbeHost}/lab.html?${p}`;
+                } catch (e) {
+                    showResult({ error: 'set-phase failed: ' + e.message }, c);
+                    finish(btn);
+                }
+            }, 0);
+        } else if (autoAction === 'run-probe-phase') {
+            setTimeout(async () => {
+                const c = cfg();
+                const btn = document.getElementById('run-btn');
+                btn.disabled = true;
+                btn.innerHTML = '<div class="spinner" style="display:inline-block;vertical-align:middle"></div> Probe phase…';
+                setResultState('running');
+                try {
+                    const result = await runProbeOnly(c);
+                    showResult(result, c);
+                } catch (e) {
+                    showResult({ error: 'probe-phase failed: ' + e.message }, c);
+                } finally {
+                    finish(btn);
+                }
+            }, 0);
+        } else if (autoAction === 'clear') {
+            setTimeout(clearAllCookies, 0);
+        } else if (autoAction === 'set-only') {
+            setTimeout(setCookieOnly, 0);
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Step 2 – Sandboxed srcdoc iframe Test @ zzz.aaa.lab</title>
+    <style>
+        :root {
+            --bg: #0b0c18;
+            --bg2: #111226;
+            --bg3: #181930;
+            --border: #2a2d4a;
+            --border2: #3a3d6a;
+            --green: #34d399;
+            --red: #f87171;
+            --yellow: #fbbf24;
+            --accent: #6366f1;
+            --accent2: #22d3ee;
+            --text: #e2e8f0;
+            --muted: #64748b;
+            --font: 'Inter', system-ui, sans-serif;
+            --mono: 'JetBrains Mono', 'Fira Code', monospace;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 28px 20px
+        }
+
+        .page {
+            max-width: 720px;
+            margin: 0 auto
+        }
+
+        .step-badge {
+            display: inline-block;
+            background: #1e2040;
+            border: 1px solid var(--border);
+            color: var(--accent2);
+            font-size: 11px;
+            font-family: var(--mono);
+            border-radius: 20px;
+            padding: 3px 12px;
+            margin-bottom: 14px
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 6px
+        }
+
+        .chip-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            align-items: center
+        }
+
+        .chip {
+            background: #0e0f20;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 3px 12px;
+            font-family: var(--mono);
+            font-size: 11px
+        }
+
+        .chip.top {
+            color: var(--yellow)
+        }
+
+        .chip.embed {
+            color: var(--accent2)
+        }
+
+        .chip.sbx {
+            color: #a78bfa
+        }
+
+        /* scenario card */
+        .card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 22px;
+            margin-bottom: 20px
+        }
+
+        .card h2 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 12px
+        }
+
+        .flow {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            font-family: var(--mono);
+            font-size: 12px;
+            gap: 0;
+            margin-bottom: 16px
+        }
+
+        .fn {
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 5px 12px
+        }
+
+        .fn.top {
+            border-color: #92400e;
+            color: var(--yellow)
+        }
+
+        .fn.srcdoc {
+            border-color: #4338ca;
+            color: #a78bfa;
+            font-style: italic
+        }
+
+        .fn.target {
+            border-color: #065f46;
+            color: var(--green)
+        }
+
+        .fa {
+            padding: 0 8px;
+            color: var(--muted);
+            font-size: 14px
+        }
+
+        .sbx-badge {
+            font-size: 11px;
+            color: #a78bfa;
+            background: #1a1040;
+            border: 1px solid #3d2d80;
+            border-radius: 4px;
+            padding: 2px 8px;
+            margin-left: 8px;
+            font-family: var(--mono)
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 10px
+        }
+
+        .toggle-group {
+            display: flex;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden
+        }
+
+        .tbtn {
+            padding: 7px 16px;
+            font-size: 12px;
+            font-family: var(--mono);
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            transition: background .15s, color .15s
+        }
+
+        .tbtn.active {
+            background: var(--accent);
+            color: #fff
+        }
+
+        .tlabel {
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        .how-note {
+            font-size: 11px;
+            color: var(--muted);
+            font-family: var(--mono);
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-bottom: 14px;
+            line-height: 1.7
+        }
+
+        .how-note strong {
+            color: var(--text)
+        }
+
+        .run-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 24px;
+            border-radius: 8px;
+            border: none;
+            font-family: var(--font);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--accent), #818cf8);
+            color: #fff;
+            box-shadow: 0 4px 20px #6366f144;
+            transition: transform .12s
+        }
+
+        .run-btn:hover {
+            transform: translateY(-1px)
+        }
+
+        .run-btn:active {
+            transform: none
+        }
+
+        /* result */
+        .result-panel {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            transition: border-color .3s
+        }
+
+        .result-panel.yes {
+            border-color: var(--green)
+        }
+
+        .result-panel.no {
+            border-color: var(--red)
+        }
+
+        .result-header {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .verdict {
+            font-size: 20px;
+            font-weight: 800;
+            font-family: var(--mono)
+        }
+
+        .verdict.yes {
+            color: var(--green)
+        }
+
+        .verdict.no {
+            color: var(--red)
+        }
+
+        .verdict-sub {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 3px
+        }
+
+        .result-body {
+            padding: 16px 20px
+        }
+
+        .dr {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            flex-wrap: wrap;
+            align-items: flex-start
+        }
+
+        .dk {
+            color: var(--muted);
+            font-family: var(--mono);
+            min-width: 150px;
+            flex-shrink: 0;
+            line-height: 1.8
+        }
+
+        .dv {
+            font-family: var(--mono);
+            color: var(--text);
+            word-break: break-all;
+            line-height: 1.8
+        }
+
+        .dv.g {
+            color: var(--green)
+        }
+
+        .dv.r {
+            color: var(--red)
+        }
+
+        .dv.y {
+            color: var(--yellow)
+        }
+
+        .sep {
+            height: 1px;
+            background: var(--border);
+            margin: 8px 0
+        }
+
+        /* iframe display */
+        .frame-section {
+            margin-bottom: 20px
+        }
+
+        .frame-section h3 {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            margin-bottom: 8px
+        }
+
+        .frame-wrap {
+            border: 1px dashed var(--border2);
+            border-radius: 8px;
+            overflow: hidden
+        }
+
+        .frame-lbl {
+            background: #0d0e20;
+            font-size: 10px;
+            color: var(--muted);
+            font-family: var(--mono);
+            padding: 4px 12px;
+            border-bottom: 1px dashed var(--border);
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .fdot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #a78bfa;
+            flex-shrink: 0
+        }
+
+        iframe#probe-frame {
+            width: 100%;
+            height: 100px;
+            border: none;
+            display: block;
+            background: #080810
+        }
+
+        /* explain */
+        .explain {
+            background: #0e1020;
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent);
+            border-radius: 8px;
+            padding: 14px 18px;
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.7
+        }
+
+        .explain strong {
+            color: var(--text)
+        }
+
+        .explain code {
+            font-family: var(--mono);
+            font-size: 11px;
+            background: #1e2040;
+            padding: 1px 5px;
+            border-radius: 3px
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid var(--accent);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin .7s linear infinite
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+    </style>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="page">
+
+        <span class="step-badge">STEP 2 of 2</span>
+        <h1>🔬 Sandboxed srcdoc iframe Cookie Test</h1>
+
+        <div class="chip-row">
+            <div class="chip top">top-level: <strong>zzz.aaa.lab</strong></div>
+            <div class="chip embed">probe target: <strong>xxx.aaa.lab</strong></div>
+            <div class="chip sbx" id="sbx-chip">sandbox: allow-scripts</div>
+        </div>
+
+        <div class="card">
+            <h2>Test Scenario</h2>
+
+            <div class="flow">
+                <div class="fn top">zzz.aaa.lab</div>
+                <span class="fa">→</span>
+                <div class="fn srcdoc" id="frame-flow-node">&lt;iframe srcdoc sandbox="allow-scripts"&gt;</div>
+                <span class="sbx-badge" id="sbx-badge">origin = null</span>
+                <span class="fa">→</span>
+                <div class="fn target">&lt;img src="xxx.aaa.lab/probe-capture"&gt;</div>
+            </div>
+
+            <!-- sandbox mode toggle -->
+            <div class="toggle-row">
+                <span class="tlabel">Sandbox mode:</span>
+                <div class="toggle-group">
+                    <button class="tbtn active" id="btn-no-aso" onclick="setSandbox(false)">allow-scripts only</button>
+                    <button class="tbtn" id="btn-aso" onclick="setSandbox(true)">+ allow-same-origin</button>
+                </div>
+            </div>
+
+            <!-- how it works -->
+            <div class="how-note" id="how-note">
+                <strong>How:</strong>
+                The iframe uses <code>srcdoc</code> (not <code>src="url"</code>), giving it a truly
+                <strong>opaque (null) origin</strong>.
+                Inside, an <code>&lt;img&gt;</code> tag loads <code>xxx.aaa.lab/probe-capture</code> —
+                image requests send cookies without CORS restrictions.
+                The server stores the received cookies; the parent reads them via
+                <code>/probe-result</code>.
+            </div>
+
+            <button class="run-btn" id="run-btn" onclick="runTest()">▶ Run Test</button>
+        </div>
+
+        <!-- result -->
+        <div class="result-panel" id="result-panel">
+            <div class="result-header">
+                <div class="verdict" id="verdict" style="color:var(--muted)">— not run yet —</div>
+                <div class="verdict-sub" id="verdict-sub">Click "Run Test" above to probe</div>
+            </div>
+            <div class="result-body" id="result-body">
+                <div style="font-size:12px;color:var(--muted);font-family:var(--mono)">Results will appear here.</div>
+            </div>
+        </div>
+
+        <!-- visible iframe -->
+        <div class="frame-section">
+            <h3>📐 srcdoc iframe (visible for devtools inspection)</h3>
+            <div class="frame-wrap">
+                <div class="frame-lbl">
+                    <span class="fdot"></span>
+                    <span id="frame-lbl-text">srcdoc | sandbox="allow-scripts" | origin=null</span>
+                </div>
+                <iframe id="probe-frame" title="Sandboxed srcdoc probe frame"></iframe>
+            </div>
+        </div>
+
+        <!-- explanation -->
+        <div class="explain">
+            <strong>Key distinction — URL-based vs srcdoc iframe:</strong><br>
+            <code>&lt;iframe src="https://xxx.aaa.lab/probe"&gt;</code> gives the frame the origin
+            <code>xxx.aaa.lab</code> regardless of <code>sandbox</code>, because the URL defines the origin
+            and <code>sandbox</code> only restricts what JS can do with it.<br><br>
+            <code>&lt;iframe srcdoc="..." sandbox="allow-scripts"&gt;</code> gives the frame a
+            <strong>null/opaque origin</strong> because <code>about:srcdoc</code> has no scheme+host origin,
+            and without <code>allow-same-origin</code> it cannot inherit the parent's origin.<br><br>
+            The <code>&lt;img&gt;</code> probe inside sends a credentialed request to
+            <code>xxx.aaa.lab/probe-capture</code>. The CHIPS partition key is the top-level site
+            (<code>zzz.aaa.lab → aaa.lab</code>). If the cookie was set with the same partition key,
+            it will be attached to the img request even from the null-origin frame.
+        </div>
+
+    </div>
+
+    <script>
+        let allowSameOrigin = false;
+
+        function setSandbox(aso) {
+            allowSameOrigin = aso;
+            document.getElementById('btn-no-aso').className = 'tbtn' + (aso ? '' : ' active');
+            document.getElementById('btn-aso').className = 'tbtn' + (aso ? ' active' : '');
+            const val = aso ? 'allow-scripts allow-same-origin' : 'allow-scripts';
+            document.getElementById('sbx-chip').textContent = 'sandbox: ' + val;
+            document.getElementById('frame-flow-node').innerHTML =
+                `&lt;iframe srcdoc sandbox="${val}"&gt;`;
+            document.getElementById('sbx-badge').textContent =
+                aso ? 'origin = zzz.aaa.lab (inherits parent)' : 'origin = null (opaque)';
+            document.getElementById('frame-lbl-text').textContent =
+                `srcdoc | sandbox="${val}"`;
+            document.getElementById('how-note').innerHTML = aso
+                ? `<strong>How:</strong> <code>srcdoc</code> + <code>allow-same-origin</code> makes the frame
+       inherit the <strong>parent's origin (zzz.aaa.lab)</strong>.
+       The <code>&lt;img&gt;</code> probe still loads <code>xxx.aaa.lab/probe-capture</code>
+       (cross-origin from zzz.aaa.lab). Server stores received cookies; parent reads via
+       <code>/probe-result</code>.`
+                : `<strong>How:</strong> The iframe uses <code>srcdoc</code> (not <code>src="url"</code>), giving it a truly
+       <strong>opaque (null) origin</strong>.
+       Inside, an <code>&lt;img&gt;</code> tag loads <code>xxx.aaa.lab/probe-capture</code> —
+       image requests send cookies without CORS restrictions.
+       The server stores the received cookies; the parent reads them via <code>/probe-result</code>.`;
+        }
+
+        async function runTest() {
+            const btn = document.getElementById('run-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner"></div> Running…';
+
+            const panel = document.getElementById('result-panel');
+            const verd = document.getElementById('verdict');
+            const vsub = document.getElementById('verdict-sub');
+            const rbody = document.getElementById('result-body');
+
+            panel.className = 'result-panel';
+            verd.className = 'verdict';
+            verd.style.color = 'var(--accent)';
+            verd.textContent = 'Probing…';
+            vsub.textContent = 'Injecting srcdoc iframe…';
+            rbody.innerHTML = '<div class="spinner"></div>';
+
+            const nonce = Date.now();
+            const sandbox = allowSameOrigin ? 'allow-scripts allow-same-origin' : 'allow-scripts';
+
+            // Build srcdoc content:
+            // 1. Read JS-level origin and document.cookie access inside the frame
+            // 2. Load an <img> to xxx.aaa.lab/probe-capture — img sends cookies, no CORS required
+            // 3. After img loads, postMessage to parent so we know the probe request was sent
+            const srcdoc = `<!DOCTYPE html>
+<html>
+<head><style>
+body{font-family:monospace;font-size:11px;background:#050508;color:#8899aa;padding:8px;margin:0;line-height:1.6}
+.g{color:#34d399} .r{color:#f87171} .y{color:#fbbf24}
+</style></head>
+<body>
+<div>🔍 srcdoc probe frame</div>
+<div>JS origin: <span id="jo" class="y">reading…</span></div>
+<div>document.cookie: <span id="dc">reading…</span></div>
+<div>img probe: <span id="st">pending…</span></div>
+<script>
+var nonce = ${nonce};
+var jo = document.getElementById('jo');
+var dc = document.getElementById('dc');
+var st = document.getElementById('st');
+
+// Read JS origin
+var jsOrigin;
+try { jsOrigin = location.origin; } catch(e) { jsOrigin = 'error: ' + e; }
+jo.textContent = jsOrigin;
+
+// Read document.cookie
+var cookieJs;
+try {
+  cookieJs = document.cookie;
+  dc.className = 'g';
+  dc.textContent = cookieJs || '(empty string — accessible but empty)';
+} catch(e) {
+  cookieJs = 'BLOCKED: ' + e.message;
+  dc.className = 'r';
+  dc.textContent = cookieJs;
+}
+
+// Fire img to probe xxx.aaa.lab — img bypasses CORS, server stores cookies received
+var img = new Image();
+img.onload = function() {
+  st.className = 'g';
+  st.textContent = '✔ img loaded — request sent to xxx.aaa.lab';
+  window.parent.postMessage({
+    type: 'probe_img_done', nonce: nonce,
+    jsOrigin: jsOrigin, cookieJs: cookieJs
+  }, '*');
+};
+img.onerror = function() {
+  st.className = 'r';
+  st.textContent = '✘ img error — but request may still have been sent';
+  window.parent.postMessage({
+    type: 'probe_img_done', nonce: nonce,
+    jsOrigin: jsOrigin, cookieJs: cookieJs, imgError: true
+  }, '*');
+};
+img.src = 'https://xxx.aaa.lab/probe-capture?nonce=' + nonce + '&_=' + Date.now();
+<\/script>
+</body></html>`;
+
+            // Set up the visible iframe with srcdoc
+            const frame = document.getElementById('probe-frame');
+            frame.sandbox = sandbox;
+            frame.removeAttribute('src');
+            frame.srcdoc = srcdoc;
+
+            // Wait for postMessage from the srcdoc iframe
+            const frameMsg = await new Promise(resolve => {
+                let done = false;
+                const handler = e => {
+                    if (done) return;
+                    if (!e.data || e.data.type !== 'probe_img_done') return;
+                    if (e.data.nonce !== nonce) return;
+                    done = true;
+                    window.removeEventListener('message', handler);
+                    clearTimeout(t);
+                    resolve(e.data);
+                };
+                const t = setTimeout(() => {
+                    if (done) return;
+                    done = true;
+                    window.removeEventListener('message', handler);
+                    resolve({ timeout: true, nonce });
+                }, 8000);
+                window.addEventListener('message', handler);
+            });
+
+            // Now fetch the server-side probe result (parent is zzz.aaa.lab → same-site fetch to xxx.aaa.lab)
+            let serverResult = null;
+            try {
+                const r = await fetch('https://xxx.aaa.lab/probe-result', { credentials: 'omit' });
+                serverResult = await r.json();
+            } catch (e) {
+                serverResult = { error: e.message };
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = '▶ Run Test';
+            verd.style.color = '';
+
+            if (frameMsg.timeout) {
+                panel.className = 'result-panel';
+                verd.style.color = 'var(--yellow)';
+                verd.textContent = '⚠ Timeout — no postMessage from iframe';
+                vsub.textContent = 'The srcdoc frame did not respond within 8s.';
+                rbody.innerHTML = `<div style="font-size:12px;color:var(--muted);font-family:var(--mono)">
+      Check the visible iframe above for clues.
+    </div>`;
+                return;
+            }
+
+            const hasCookie = !!(serverResult && serverResult.cookieHdr);
+            panel.className = 'result-panel ' + (hasCookie ? 'yes' : 'no');
+            verd.className = 'verdict ' + (hasCookie ? 'yes' : 'no');
+            verd.textContent = hasCookie
+                ? '✔ Cookie WAS sent from the null-origin srcdoc frame'
+                : '✘ Cookie was NOT sent from the srcdoc frame';
+            vsub.textContent = hasCookie
+                ? 'The img request from inside the sandboxed srcdoc iframe included the Cookie header.'
+                : 'No Cookie header arrived at xxx.aaa.lab from the sandboxed srcdoc iframe.';
+
+            rbody.innerHTML = `
+    <div class="dr"><div class="dk">Sandbox attribute</div>
+      <div class="dv">${sandbox}</div></div>
+    <div class="sep"></div>
+    <div class="dr"><div class="dk">JS location.origin<br>(inside srcdoc frame)</div>
+      <div class="dv y">${frameMsg.jsOrigin || '?'}</div></div>
+    <div class="dr"><div class="dk">document.cookie<br>(inside srcdoc frame JS)</div>
+      <div class="dv ${frameMsg.cookieJs && frameMsg.cookieJs.startsWith('BLOCKED') ? 'r' : 'g'}">
+        ${frameMsg.cookieJs !== undefined ? (frameMsg.cookieJs || '(empty — accessible but no cookie)') : '?'}
+      </div></div>
+    <div class="sep"></div>
+    <div class="dr"><div class="dk">HTTP Cookie header<br>(received by xxx.aaa.lab)</div>
+      <div class="dv ${hasCookie ? 'g' : 'r'}">
+        ${hasCookie ? (serverResult.cookieHdr || '(present)') : '(empty — no Cookie header)'}
+      </div></div>
+    <div class="dr"><div class="dk">Cookies parsed</div>
+      <div class="dv ${hasCookie ? 'g' : 'r'}">
+        ${serverResult ? JSON.stringify(serverResult.cookies || {}) : '{}'}
+      </div></div>
+    <div class="dr"><div class="dk">HTTP Origin header<br>(from img request)</div>
+      <div class="dv">${serverResult ? (serverResult.origin || '(not sent)') : '?'}</div></div>
+    <div class="dr"><div class="dk">Partition key (inferred)</div>
+      <div class="dv">top-level: zzz.aaa.lab → <strong>aaa.lab</strong></div></div>
+  `;
+        }
+    </script>
+</body>
+
+</html>

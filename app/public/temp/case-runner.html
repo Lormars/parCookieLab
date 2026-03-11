@@ -1,0 +1,220 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CHIPS Case Runner</title>
+</head>
+<body>
+  <h1 id="title">Case</h1>
+  <pre id="log"></pre>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const logEl = document.getElementById('log');
+    const log = (s) => { logEl.textContent += s + '\n'; };
+
+    const hostMap = {
+      dashboard: 'dashboard.aaa.lab',
+      xxx: 'xxx.aaa.lab',
+      zzz: 'zzz.aaa.lab',
+    };
+
+    const cfg = {
+      id: q.get('id') || 'UNKNOWN',
+      title: q.get('title') || 'Case',
+      target: q.get('target') || 'xxx.aaa.lab',
+      setTop: hostMap[q.get('setTop')] || q.get('setTop') || 'dashboard.aaa.lab',
+      reqTop: hostMap[q.get('reqTop')] || q.get('reqTop') || 'dashboard.aaa.lab',
+      setMode: q.get('setMode') || 'direct',      // direct | url-iframe | srcdoc
+      setFrameHost: hostMap[q.get('setFrameHost')] || q.get('setFrameHost') || 'xxx.aaa.lab',
+      setSandbox: q.get('setSandbox') || 'none',
+      reqMode: q.get('reqMode') || 'direct',      // direct | url-iframe | srcdoc
+      reqFrameHost: hostMap[q.get('reqFrameHost')] || q.get('reqFrameHost') || 'xxx.aaa.lab',
+      reqSandbox: q.get('reqSandbox') || 'none',
+      phase: q.get('phase') || 'start',
+    };
+
+    document.getElementById('title').textContent = cfg.id + ' - ' + cfg.title;
+
+    function setSandbox(iframe, val) {
+      if (!val || val === 'none') iframe.removeAttribute('sandbox');
+      else iframe.setAttribute('sandbox', val);
+    }
+
+    function waitMsg(type, nonce, timeoutMs = 10000) {
+      return new Promise((resolve, reject) => {
+        let done = false;
+        const h = (e) => {
+          if (done || !e.data || e.data.type !== type || e.data.nonce !== nonce) return;
+          done = true;
+          window.removeEventListener('message', h);
+          clearTimeout(t);
+          resolve(e.data);
+        };
+        window.addEventListener('message', h);
+        const t = setTimeout(() => {
+          if (done) return;
+          done = true;
+          window.removeEventListener('message', h);
+          reject(new Error('timeout waiting for ' + type));
+        }, timeoutMs);
+      });
+    }
+
+    function buildSetSrcdoc(target, nonce) {
+      const src = `https://${target}/temp/srcdoc-set-helper.js?target=${encodeURIComponent(target)}&nonce=${encodeURIComponent(nonce)}&value=${encodeURIComponent('case_' + cfg.id)}`;
+      return '<!doctype html><html><body><scr' +
+        `ipt src="${src}"></scr` +
+        'ipt></body></html>';
+    }
+
+    function buildProbeSrcdoc(target, nonce) {
+      const src = `https://${target}/temp/srcdoc-probe-helper.js?target=${encodeURIComponent(target)}&nonce=${encodeURIComponent(nonce)}`;
+      return '<!doctype html><html><body><scr' +
+        `ipt src="${src}"></scr` +
+        'ipt></body></html>';
+    }
+
+    function sameHost(a, b) { return String(a) === String(b); }
+
+    function redirectTo(host, phase) {
+      const p = new URLSearchParams(location.search);
+      p.set('phase', phase);
+      location.href = `https://${host}/temp/case-runner.html?` + p.toString();
+    }
+
+    async function clearCookie() {
+      await fetch(`https://${cfg.target}/clear-cookie?name=partitioned_cookie`, { credentials: 'include' });
+    }
+
+    async function doSet() {
+      log('Set phase @ top-level: ' + location.hostname);
+      await clearCookie();
+      if (cfg.setMode === 'direct') {
+        const r = await fetch(`https://${cfg.target}/set-cookie?name=partitioned_cookie&value=case_${cfg.id}&partitioned=1&samesite=None`, { credentials: 'include' });
+        const d = await r.json();
+        log('set direct host: ' + d.host);
+        return;
+      }
+
+      const frame = document.createElement('iframe');
+      frame.style.width = '100%';
+      frame.style.height = '90px';
+      document.body.appendChild(frame);
+
+      if (cfg.setMode === 'url-iframe') {
+        setSandbox(frame, cfg.setSandbox);
+        await new Promise((resolve, reject) => {
+          frame.onload = () => resolve();
+          frame.onerror = () => reject(new Error('set iframe load failed'));
+          frame.src = `https://${cfg.setFrameHost}/set-cookie?name=partitioned_cookie&value=case_${cfg.id}&partitioned=1&samesite=None&_=` + Date.now();
+        });
+        log('set via URL iframe host: ' + cfg.setFrameHost + ' sandbox=' + cfg.setSandbox);
+        return;
+      }
+
+      const nonce = Date.now().toString();
+      setSandbox(frame, cfg.setSandbox === 'none' ? 'allow-scripts' : cfg.setSandbox);
+      const p = waitMsg('set_cookie_done', nonce, 12000);
+      frame.name = JSON.stringify({ target: cfg.target, nonce: nonce, value: 'case_' + cfg.id });
+      frame.onload = () => log('set srcdoc iframe loaded');
+      frame.srcdoc = buildSetSrcdoc(cfg.target, nonce);
+      const msg = await p;
+      if (msg.error) throw new Error('set srcdoc error: ' + msg.error);
+      log('set via srcdoc sandbox=' + (cfg.setSandbox === 'none' ? 'allow-scripts' : cfg.setSandbox));
+    }
+
+    async function doProbe() {
+      log('Probe phase @ top-level: ' + location.hostname);
+
+      if (cfg.reqMode === 'direct') {
+        const r = await fetch(`https://${cfg.target}/echo-cookies?nonce=` + Date.now(), { credentials: 'include' });
+        const d = await r.json();
+        const has = Object.prototype.hasOwnProperty.call(d.cookies || {}, 'partitioned_cookie');
+        log('HTTP Origin: ' + (d.origin || '(not sent)'));
+        log('cookie header: ' + (d.cookieHdr || '(empty)'));
+        log('partitioned_cookie attached: ' + (has ? 'YES' : 'NO'));
+        return;
+      }
+
+      const frame = document.createElement('iframe');
+      frame.style.width = '100%';
+      frame.style.height = '110px';
+      document.body.appendChild(frame);
+
+      if (cfg.reqMode === 'url-iframe') {
+        const nonce = Date.now().toString();
+        setSandbox(frame, cfg.reqSandbox);
+        const p = waitMsg('frame_probe_result', nonce, 12000);
+        const qs = new URLSearchParams({ method: 'fetch', creds: 'include', target: cfg.target, nonce });
+        frame.src = `https://${cfg.reqFrameHost}/frame-probe?` + qs.toString();
+        const msg = await p;
+        if (msg.error) throw new Error('probe frame error: ' + msg.error);
+        const d = msg.result || {};
+        const has = Object.prototype.hasOwnProperty.call(d.cookies || {}, 'partitioned_cookie');
+        log('frame js origin: ' + (msg.jsOrigin || '(none)'));
+        log('HTTP Origin: ' + (d.origin || '(not sent)'));
+        log('cookie header: ' + (d.cookieHdr || '(empty)'));
+        log('partitioned_cookie attached: ' + (has ? 'YES' : 'NO'));
+        return;
+      }
+
+      const nonce = Date.now().toString();
+      setSandbox(frame, cfg.reqSandbox === 'none' ? 'allow-scripts' : cfg.reqSandbox);
+      const p = waitMsg('probe_srcdoc_done', nonce, 12000);
+      frame.name = JSON.stringify({ target: cfg.target, nonce: nonce });
+      frame.onload = () => log('probe srcdoc iframe loaded');
+      frame.srcdoc = buildProbeSrcdoc(cfg.target, nonce);
+      const msg = await p;
+      if (msg.error) throw new Error('probe srcdoc error: ' + msg.error);
+      const d = msg.result || {};
+      const has = Object.prototype.hasOwnProperty.call(d.cookies || {}, 'partitioned_cookie');
+      log('frame js origin: ' + (msg.jsOrigin || '(none)'));
+      log('HTTP Origin: ' + (d.origin || '(not sent)'));
+      log('cookie header: ' + (d.cookieHdr || '(empty)'));
+      log('partitioned_cookie attached: ' + (has ? 'YES' : 'NO'));
+    }
+
+    (async () => {
+      try {
+        log('Case: ' + cfg.id);
+        log('Set top: ' + cfg.setTop + ' | Req top: ' + cfg.reqTop);
+
+        if (cfg.phase === 'start') {
+          if (!sameHost(location.hostname, cfg.setTop)) {
+            log('redirect -> set host: ' + cfg.setTop);
+            redirectTo(cfg.setTop, 'set');
+            return;
+          }
+          cfg.phase = 'set';
+        }
+
+        if (cfg.phase === 'set') {
+          if (!sameHost(location.hostname, cfg.setTop)) {
+            redirectTo(cfg.setTop, 'set');
+            return;
+          }
+          await doSet();
+          if (!sameHost(cfg.reqTop, cfg.setTop)) {
+            log('redirect -> request host: ' + cfg.reqTop);
+            redirectTo(cfg.reqTop, 'probe');
+            return;
+          }
+          cfg.phase = 'probe';
+        }
+
+        if (cfg.phase === 'probe') {
+          if (!sameHost(location.hostname, cfg.reqTop)) {
+            redirectTo(cfg.reqTop, 'probe');
+            return;
+          }
+          await doProbe();
+          log('DONE');
+        }
+      } catch (e) {
+        log('ERROR: ' + e.message);
+      }
+    })();
+  </script>
+</body>
+</html>

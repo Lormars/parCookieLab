@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Step 1 – Set Cookie @ xxx.aaa.lab</title>
+    <style>
+        :root {
+            --bg: #0b0c18;
+            --bg2: #111226;
+            --border: #2a2d4a;
+            --green: #34d399;
+            --red: #f87171;
+            --accent: #6366f1;
+            --accent2: #22d3ee;
+            --text: #e2e8f0;
+            --muted: #64748b;
+            --font: 'Inter', system-ui, sans-serif;
+            --mono: 'JetBrains Mono', 'Fira Code', monospace;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 36px 40px;
+            max-width: 560px;
+            width: 100%;
+            margin: 24px;
+            box-shadow: 0 8px 40px #0007;
+        }
+
+        .step-badge {
+            display: inline-block;
+            background: #1e2040;
+            border: 1px solid var(--border);
+            color: var(--accent2);
+            font-size: 11px;
+            font-family: var(--mono);
+            border-radius: 20px;
+            padding: 3px 12px;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .origin-chip {
+            background: #0e0f20;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 4px 12px;
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--accent2);
+            display: inline-block;
+            margin-bottom: 24px;
+        }
+
+        .desc {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        .desc code {
+            font-family: var(--mono);
+            font-size: 11px;
+            background: #1e2040;
+            padding: 1px 6px;
+            border-radius: 4px;
+            color: var(--accent2);
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 10px 22px;
+            border-radius: 8px;
+            border: none;
+            font-family: var(--font);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform .12s, opacity .15s;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-set {
+            background: linear-gradient(135deg, var(--accent), #818cf8);
+            color: #fff;
+            box-shadow: 0 4px 20px #6366f144;
+        }
+
+        .btn-clear {
+            background: #1e2040;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .result-box {
+            background: #0b0c18;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px 16px;
+            font-family: var(--mono);
+            font-size: 13px;
+            min-height: 54px;
+            line-height: 1.6;
+        }
+
+        .result-box.ok {
+            border-color: var(--green);
+        }
+
+        .result-box.err {
+            border-color: var(--red);
+        }
+
+        .result-label {
+            font-size: 10px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .ok-text {
+            color: var(--green);
+        }
+
+        .err-text {
+            color: var(--red);
+        }
+
+        .set-header-text {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 8px;
+            word-break: break-all;
+        }
+
+        .next-box {
+            margin-top: 24px;
+            padding: 14px 16px;
+            background: #0d1020;
+            border: 1px dashed #2a2d4a;
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .next-box a {
+            color: var(--accent2);
+            text-decoration: none;
+            font-family: var(--mono);
+        }
+
+        .next-box a:hover {
+            text-decoration: underline;
+        }
+    </style>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="card">
+        <span class="step-badge">STEP 1 of 2</span>
+        <h1>🍪 Set Partitioned Cookie</h1>
+        <div class="origin-chip" id="origin-chip">loading…</div>
+
+        <p class="desc">
+            This page sets a cookie with
+            <code>SameSite=None; Secure; Partitioned</code>
+            on <code>xxx.aaa.lab</code>.<br><br>
+            The <strong>partition key</strong> will be <code>aaa.lab</code>
+            (the eTLD+1 of this top-level site).
+        </p>
+
+        <div class="btn-row">
+            <button class="btn-set" onclick="setCookie()">Set Partitioned Cookie</button>
+            <button class="btn-clear" onclick="clearCookie()">Clear Cookie</button>
+        </div>
+
+        <div class="result-label">RESULT</div>
+        <div class="result-box" id="result">Waiting for action…</div>
+
+        <div class="next-box">
+            👉 After setting the cookie, proceed to<br>
+            <a href="https://zzz.aaa.lab/sandboxed-test.html">https://zzz.aaa.lab/sandboxed-test.html</a>
+            to run the sandboxed-iframe test.
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('origin-chip').textContent = location.origin;
+
+        async function setCookie() {
+            const box = document.getElementById('result');
+            box.className = 'result-box';
+            box.innerHTML = 'Setting…';
+            try {
+                const r = await fetch('/set-cookie?name=partitioned_cookie&value=lab_value', {
+                    credentials: 'include'
+                });
+                const d = await r.json();
+                box.className = 'result-box ok';
+                box.innerHTML =
+                    `<div class="ok-text">✔ Cookie set!</div>` +
+                    `<div class="set-header-text">Set-Cookie: ${d.setCookieHeader}</div>`;
+            } catch (e) {
+                box.className = 'result-box err';
+                box.innerHTML = `<span class="err-text">✘ Error: ${e.message}</span>`;
+            }
+        }
+
+        async function clearCookie() {
+            const box = document.getElementById('result');
+            box.className = 'result-box';
+            box.innerHTML = 'Clearing…';
+            try {
+                await fetch('/clear-cookie?name=partitioned_cookie', { credentials: 'include' });
+                box.className = 'result-box err';
+                box.innerHTML = `<span class="err-text">Cookie cleared.</span>`;
+            } catch (e) {
+                box.className = 'result-box err';
+                box.innerHTML = `<span class="err-text">✘ Error: ${e.message}</span>`;
+            }
+        }
+    </script>
+</body>
+
+</html>
